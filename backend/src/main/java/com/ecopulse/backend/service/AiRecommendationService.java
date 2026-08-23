@@ -8,8 +8,8 @@ import com.ecopulse.backend.exception.ResourceNotFoundException;
 import com.ecopulse.backend.repository.CarbonLogRepository;
 import com.ecopulse.backend.repository.RecommendationRepository;
 import com.ecopulse.backend.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -19,17 +19,37 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class AiRecommendationService {
 
-    private final ChatClient.Builder chatClientBuilder;
+    @Autowired(required = false)
+    private ChatClient.Builder chatClientBuilder;
     private final CarbonLogRepository carbonLogRepository;
     private final RecommendationRepository recommendationRepository;
     private final UserRepository userRepository;
 
+    public AiRecommendationService(CarbonLogRepository carbonLogRepository, RecommendationRepository recommendationRepository, UserRepository userRepository) {
+        this.carbonLogRepository = carbonLogRepository;
+        this.recommendationRepository = recommendationRepository;
+        this.userRepository = userRepository;
+    }
+
     public SuggestionResponse generateSuggestions(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+
+        if (chatClientBuilder == null) {
+            // AI not configured — return static fallback suggestions
+            return SuggestionResponse.builder()
+                    .suggestions(List.of(
+                            "Reduce car usage by walking or cycling for short trips.",
+                            "Switch to energy-efficient LED lighting at home.",
+                            "Eat more plant-based meals to lower food-related emissions.",
+                            "Unplug electronics when not in use to save energy.",
+                            "Use public transportation or carpool when possible."
+                    ))
+                    .generatedAt(LocalDateTime.now())
+                    .build();
+        }
 
         LocalDate endDate = LocalDate.now();
         LocalDate startDate = endDate.minusDays(30);
