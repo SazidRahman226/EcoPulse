@@ -8,8 +8,8 @@ import {
   PieChart, Pie, Cell, Legend,
 } from 'recharts'
 
-const CATEGORY_COLORS = { TRANSIT: '#3b82f6', UTILITIES: '#f59e0b', SHOPPING: '#ec4899' }
-const CATEGORY_ICONS  = { TRANSIT: '/icons/icon-car.png', UTILITIES: '/icons/icon-lightning.png', SHOPPING: '/icons/icon-shopping.png' }
+const CATEGORY_COLORS = { TRAVEL: '#3b82f6', HOME_ENERGY: '#f59e0b', FOOD: '#10b981' }
+const CATEGORY_ICONS  = { TRAVEL: '/icons/icon-car.png', HOME_ENERGY: '/icons/icon-lightning.png', FOOD: '/icons/icon-food.png' }
 
 function CatIcon({ cat }) {
   return <img src={CATEGORY_ICONS[cat] || '/placeholder.png'} alt={cat} className="icon icon-xs" style={{ marginRight: 4 }} />

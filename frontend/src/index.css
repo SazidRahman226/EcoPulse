@@ -841,9 +841,9 @@ ul { list-style: none; }
   font-size: 0.75rem;
   font-weight: 600;
 }
-.category-TRANSIT { background: #dbeafe; color: #1d4ed8; }
-.category-UTILITIES { background: #fef9c3; color: #854d0e; }
-.category-SHOPPING { background: #fce7f3; color: #9d174d; }
+.category-TRAVEL { background: #dbeafe; color: #1d4ed8; }
+.category-HOME_ENERGY { background: #fef9c3; color: #854d0e; }
+.category-FOOD { background: #dcfce7; color: #15803d; }
 
 /* =====================================================
    CHALLENGES PAGE

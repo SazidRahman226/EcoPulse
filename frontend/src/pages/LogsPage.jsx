@@ -2,11 +2,11 @@ import { useState, useEffect } from 'react'
 import Sidebar from '../components/Sidebar'
 import { logsApi } from '../api'
 
-const CATEGORIES = ['TRANSIT', 'UTILITIES', 'SHOPPING']
+const CATEGORIES = ['TRAVEL', 'HOME_ENERGY', 'FOOD']
 const CATEGORY_ICONS = {
-  TRANSIT:   '/icons/icon-car.png',
-  UTILITIES: '/icons/icon-lightning.png',
-  SHOPPING:  '/icons/icon-shopping.png',
+  TRAVEL:      '/icons/icon-car.png',
+  HOME_ENERGY: '/icons/icon-lightning.png',
+  FOOD:        '/icons/icon-food.png',
 }
 
 export default function LogsPage() {
@@ -17,7 +17,7 @@ export default function LogsPage() {
   const [success, setSuccess] = useState('')
 
   const today = new Date().toISOString().split('T')[0]
-  const [form, setForm] = useState({ date: today, category: 'TRANSIT', emissionsValue: '' })
+  const [form, setForm] = useState({ date: today, category: 'TRAVEL', emissionsValue: '' })
 
   useEffect(() => { load() }, [])
 
@@ -105,7 +105,7 @@ export default function LogsPage() {
                     <img src="/icons/icon-lightning.png" alt="Electricity" className="icon icon-xs" /> Monthly electricity ~30–120 kg
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <img src="/icons/icon-shopping.png" alt="Shopping" className="icon icon-xs" /> Online order delivery ~0.5–3 kg
+                    <img src="/icons/icon-food.png" alt="Food" className="icon icon-xs" /> Plant-based meal ~0.5 kg &bull; Meat meal ~3.0 kg
                   </div>
                 </div>
 
