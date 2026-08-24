@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 public class UserChallengeResponse {
 
     private Long id;
+    private Long challengeId;
     private String challengeTitle;
     private ChallengeStatus status;
     private Integer streakCount;

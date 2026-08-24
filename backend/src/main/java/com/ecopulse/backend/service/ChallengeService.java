@@ -57,6 +57,12 @@ public class ChallengeService {
                 .toList();
     }
 
+    public void leaveChallenge(Long userId, Long challengeId) {
+        UserChallenge uc = userChallengeRepository.findByUserIdAndChallengeId(userId, challengeId)
+                .orElseThrow(() -> new ResourceNotFoundException("User challenge not found"));
+        userChallengeRepository.delete(uc);
+    }
+
     private ChallengeResponse mapToChallengeResponse(Challenge challenge) {
         return ChallengeResponse.builder()
                 .id(challenge.getId())
@@ -69,6 +75,7 @@ public class ChallengeService {
     private UserChallengeResponse mapToUserChallengeResponse(UserChallenge uc) {
         return UserChallengeResponse.builder()
                 .id(uc.getId())
+                .challengeId(uc.getChallenge().getId())
                 .challengeTitle(uc.getChallenge().getTitle())
                 .status(uc.getStatus())
                 .streakCount(uc.getStreakCount())

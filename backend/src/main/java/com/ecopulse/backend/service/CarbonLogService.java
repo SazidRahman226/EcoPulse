@@ -23,12 +23,14 @@ public class CarbonLogService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
 
-        CarbonLog log = CarbonLog.builder()
-                .user(user)
-                .date(request.getDate())
-                .category(request.getCategory())
-                .emissionsValue(request.getEmissionsValue())
-                .build();
+        CarbonLog log = carbonLogRepository.findByUserIdAndCategoryAndDate(userId, request.getCategory(), request.getDate())
+                .orElseGet(() -> CarbonLog.builder()
+                        .user(user)
+                        .date(request.getDate())
+                        .category(request.getCategory())
+                        .build());
+
+        log.setEmissionsValue(request.getEmissionsValue());
 
         CarbonLog saved = carbonLogRepository.save(log);
 
@@ -39,6 +41,15 @@ public class CarbonLogService {
         return carbonLogRepository.findByUserIdOrderByDateDesc(userId).stream()
                 .map(this::mapToResponse)
                 .toList();
+    }
+
+    public void deleteLog(Long userId, Long logId) {
+        CarbonLog log = carbonLogRepository.findById(logId)
+                .orElseThrow(() -> new ResourceNotFoundException("Log not found with id: " + logId));
+        if (!log.getUser().getId().equals(userId)) {
+            throw new com.ecopulse.backend.exception.BadRequestException("Not authorized to delete this log");
+        }
+        carbonLogRepository.delete(log);
     }
 
     private CarbonLogResponse mapToResponse(CarbonLog log) {

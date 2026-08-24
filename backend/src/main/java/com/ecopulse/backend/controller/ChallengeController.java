@@ -24,11 +24,25 @@ public class ChallengeController {
         return ResponseEntity.ok(challengeService.getAllChallenges());
     }
 
+    @GetMapping("/mine")
+    public ResponseEntity<List<UserChallengeResponse>> getMyChallenges(@AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(challengeService.getUserChallenges(user.getId()));
+    }
+
     @PostMapping("/{id}/join")
     public ResponseEntity<UserChallengeResponse> joinChallenge(
             @AuthenticationPrincipal User user,
             @PathVariable Long id
     ) {
         return ResponseEntity.status(HttpStatus.CREATED).body(challengeService.joinChallenge(user.getId(), id));
+    }
+
+    @DeleteMapping("/{id}/leave")
+    public ResponseEntity<Void> leaveChallenge(
+            @AuthenticationPrincipal User user,
+            @PathVariable Long id
+    ) {
+        challengeService.leaveChallenge(user.getId(), id);
+        return ResponseEntity.noContent().build();
     }
 }

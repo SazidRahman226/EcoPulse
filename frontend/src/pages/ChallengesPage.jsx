@@ -23,7 +23,16 @@ export default function ChallengesPage() {
 
   useEffect(() => {
     async function load() {
-      try { const data = await challengesApi.getAll(); setChallenges(data) } catch (_) {}
+      try {
+        const [all, mine] = await Promise.all([
+          challengesApi.getAll(),
+          challengesApi.getMine()
+        ])
+        setChallenges(all)
+        setJoined(new Set(mine.map(m => m.challengeId)))
+      } catch (err) {
+        setError(err.message || 'Failed to load challenges')
+      }
       setLoading(false)
     }
     load()
@@ -36,6 +45,23 @@ export default function ChallengesPage() {
       setJoined(prev => new Set([...prev, id]))
     } catch (err) {
       setError(err.message || 'Failed to join challenge')
+    } finally {
+      setJoining(null)
+    }
+  }
+
+  async function handleLeave(id) {
+    if (!confirm('Are you sure you want to leave this challenge?')) return
+    setJoining(id); setError('')
+    try {
+      await challengesApi.leave(id)
+      setJoined(prev => {
+        const next = new Set(prev)
+        next.delete(id)
+        return next
+      })
+    } catch (err) {
+      setError(err.message || 'Failed to leave challenge')
     } finally {
       setJoining(null)
     }
@@ -95,9 +121,14 @@ export default function ChallengesPage() {
                       <span className="challenge-target-val">{c.target} {c.localizedMetric}</span>
                     </div>
                     {isJoined ? (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--green-100)', borderRadius: 'var(--radius-full)', padding: '8px 14px', fontSize: '0.82rem', fontWeight: 600, color: 'var(--green-700)' }}>
-                        <img src="/icons/icon-check.png" alt="Joined" className="icon icon-sm" />
-                        Challenge Joined!
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--green-100)', borderRadius: 'var(--radius-full)', padding: '8px 14px', fontSize: '0.82rem', fontWeight: 600, color: 'var(--green-700)' }}>
+                          <img src="/icons/icon-check.png" alt="Joined" className="icon icon-sm" />
+                          Joined!
+                        </div>
+                        <button className="btn btn-outline btn-sm" onClick={() => handleLeave(c.id)} disabled={joining === c.id} style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}>
+                          {joining === c.id ? 'Leaving…' : 'Leave'}
+                        </button>
                       </div>
                     ) : (
                       <button className="btn btn-primary btn-sm" onClick={() => handleJoin(c.id)}

@@ -65,13 +65,29 @@ public class AiRecommendationService {
         String userMessage = "Here is my carbon footprint data for the last 30 days:\n\n" + logSummary
                 + "\n\nBased on this data, provide 5 specific suggestions to reduce my carbon footprint.";
 
+        String combinedMessage = systemMessage + "\n\n" + userMessage;
         ChatClient chatClient = chatClientBuilder.build();
 
-        String response = chatClient.prompt()
-                .system(systemMessage)
-                .user(userMessage)
-                .call()
-                .content();
+        String response;
+        try {
+            response = chatClient.prompt()
+                    .user(combinedMessage)
+                    .call()
+                    .content();
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.err.println("AI API Error: " + e.getMessage());
+            
+            // Fallback gracefully if API fails
+            return SuggestionResponse.builder()
+                    .suggestions(List.of(
+                            "Reduce car usage by walking or cycling for short trips.",
+                            "Switch to energy-efficient LED lighting at home.",
+                            "Eat more plant-based meals to lower food-related emissions."
+                    ))
+                    .generatedAt(LocalDateTime.now())
+                    .build();
+        }
 
         List<String> suggestions = parseSuggestions(response);
 

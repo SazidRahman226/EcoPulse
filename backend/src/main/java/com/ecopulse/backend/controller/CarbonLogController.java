@@ -32,4 +32,13 @@ public class CarbonLogController {
     public ResponseEntity<List<CarbonLogResponse>> getLogs(@AuthenticationPrincipal User user) {
         return ResponseEntity.ok(carbonLogService.getLogs(user.getId()));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteLog(
+            @AuthenticationPrincipal User user,
+            @PathVariable Long id
+    ) {
+        carbonLogService.deleteLog(user.getId(), id);
+        return ResponseEntity.noContent().build();
+    }
 }

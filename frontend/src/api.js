@@ -40,6 +40,7 @@ export const logsApi = {
   getAll: () => request('/logs'),
   create: (date, category, emissionsValue) =>
     request('/logs', { method: 'POST', body: JSON.stringify({ date, category, emissionsValue }) }),
+  delete: (id) => request(`/logs/${id}`, { method: 'DELETE' }),
 }
 
 // Analytics
@@ -55,5 +56,7 @@ export const aiApi = {
 // Challenges
 export const challengesApi = {
   getAll: () => request('/challenges'),
+  getMine: () => request('/challenges/mine'),
   join: (id) => request(`/challenges/${id}/join`, { method: 'POST' }),
+  leave: (id) => request(`/challenges/${id}/leave`, { method: 'DELETE' }),
 }

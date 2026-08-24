@@ -11,4 +11,6 @@ public interface CarbonLogRepository extends JpaRepository<CarbonLog, Long> {
     List<CarbonLog> findByUserIdOrderByDateDesc(Long userId);
 
     List<CarbonLog> findByUserIdAndDateBetween(Long userId, LocalDate start, LocalDate end);
+
+    java.util.Optional<CarbonLog> findByUserIdAndCategoryAndDate(Long userId, com.ecopulse.backend.entity.Category category, LocalDate date);
 }
