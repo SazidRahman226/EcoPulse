@@ -15,4 +15,5 @@ public class ChallengeResponse {
     private String title;
     private String localizedMetric;
     private Double target;
+    private String challengeType;
 }

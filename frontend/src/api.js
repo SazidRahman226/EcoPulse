@@ -59,4 +59,7 @@ export const challengesApi = {
   getMine: () => request('/challenges/mine'),
   join: (id) => request(`/challenges/${id}/join`, { method: 'POST' }),
   leave: (id) => request(`/challenges/${id}/leave`, { method: 'DELETE' }),
+  getProgress: (id) => request(`/challenges/${id}/progress`),
+  toggleDay: (id, day) => request(`/challenges/${id}/checklist/${day}`, { method: 'POST' }),
+  logDistance: (id, distanceKm) => request(`/challenges/${id}/distance`, { method: 'POST', body: JSON.stringify({ distanceKm }) }),
 }

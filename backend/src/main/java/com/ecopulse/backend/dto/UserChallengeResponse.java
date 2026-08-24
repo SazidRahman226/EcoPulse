@@ -17,4 +17,7 @@ public class UserChallengeResponse {
     private String challengeTitle;
     private ChallengeStatus status;
     private Integer streakCount;
+    private String challengeType;
+    private Double target;
+    private String localizedMetric;
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import { challengesApi } from '../api'
 
@@ -15,11 +16,14 @@ const CHALLENGE_ICONS = [
 ]
 
 export default function ChallengesPage() {
+  const navigate = useNavigate()
   const [challenges, setChallenges] = useState([])
   const [joined, setJoined] = useState(new Set())
+  const [myChallenges, setMyChallenges] = useState([])
   const [loading, setLoading] = useState(true)
   const [joining, setJoining] = useState(null)
   const [error, setError] = useState('')
+  const [progressData, setProgressData] = useState({})
 
   useEffect(() => {
     async function load() {
@@ -29,7 +33,33 @@ export default function ChallengesPage() {
           challengesApi.getMine()
         ])
         setChallenges(all)
+        setMyChallenges(mine)
         setJoined(new Set(mine.map(m => m.challengeId)))
+
+        // Load progress for joined challenges that have sub-goals
+        const progressPromises = mine
+          .filter(m => m.challengeType === 'CHECKLIST' || m.challengeType === 'DISTANCE')
+          .map(async m => {
+            try {
+              const progress = await challengesApi.getProgress(m.challengeId)
+              return { challengeId: m.challengeId, progress, challengeType: m.challengeType, target: m.target }
+            } catch {
+              return { challengeId: m.challengeId, progress: [], challengeType: m.challengeType, target: m.target }
+            }
+          })
+
+        const progressResults = await Promise.all(progressPromises)
+        const pData = {}
+        progressResults.forEach(r => {
+          if (r.challengeType === 'CHECKLIST') {
+            const completed = r.progress.filter(p => p.completed).length
+            pData[r.challengeId] = { type: 'CHECKLIST', completed, total: r.target }
+          } else if (r.challengeType === 'DISTANCE') {
+            const totalDist = r.progress.reduce((sum, p) => sum + (p.distanceKm || 0), 0)
+            pData[r.challengeId] = { type: 'DISTANCE', distance: totalDist, target: r.target }
+          }
+        })
+        setProgressData(pData)
       } catch (err) {
         setError(err.message || 'Failed to load challenges')
       }
@@ -41,8 +71,9 @@ export default function ChallengesPage() {
   async function handleJoin(id) {
     setJoining(id); setError('')
     try {
-      await challengesApi.join(id)
+      const result = await challengesApi.join(id)
       setJoined(prev => new Set([...prev, id]))
+      setMyChallenges(prev => [...prev, result])
     } catch (err) {
       setError(err.message || 'Failed to join challenge')
     } finally {
@@ -51,7 +82,7 @@ export default function ChallengesPage() {
   }
 
   async function handleLeave(id) {
-    if (!confirm('Are you sure you want to leave this challenge?')) return
+    if (!confirm('Are you sure you want to leave this challenge? All progress will be lost.')) return
     setJoining(id); setError('')
     try {
       await challengesApi.leave(id)
@@ -60,11 +91,80 @@ export default function ChallengesPage() {
         next.delete(id)
         return next
       })
+      setMyChallenges(prev => prev.filter(m => m.challengeId !== id))
+      setProgressData(prev => {
+        const next = { ...prev }
+        delete next[id]
+        return next
+      })
     } catch (err) {
       setError(err.message || 'Failed to leave challenge')
     } finally {
       setJoining(null)
     }
+  }
+
+  function getChallengeType(challengeId) {
+    const c = challenges.find(ch => ch.id === challengeId)
+    return c?.challengeType || 'GENERIC'
+  }
+
+  function renderProgressIndicator(challengeId) {
+    const pd = progressData[challengeId]
+    if (!pd) return null
+
+    if (pd.type === 'CHECKLIST') {
+      const pct = Math.round((pd.completed / pd.total) * 100)
+      return (
+        <div className="challenge-mini-progress">
+          <div className="challenge-mini-bar">
+            <div className="challenge-mini-fill" style={{ width: `${pct}%` }} />
+          </div>
+          <span className="challenge-mini-label">{pd.completed}/{pd.total} days</span>
+        </div>
+      )
+    }
+
+    if (pd.type === 'DISTANCE') {
+      const pct = Math.min(100, Math.round((pd.distance / pd.target) * 100))
+      return (
+        <div className="challenge-mini-progress">
+          <div className="challenge-mini-bar">
+            <div className="challenge-mini-fill distance" style={{ width: `${pct}%` }} />
+          </div>
+          <span className="challenge-mini-label">{pd.distance.toFixed(1)}/{pd.target} km</span>
+        </div>
+      )
+    }
+
+    return null
+  }
+
+  function renderSubGoalButton(challengeId) {
+    const type = getChallengeType(challengeId)
+    if (type === 'CHECKLIST') {
+      return (
+        <button
+          className="btn btn-outline btn-sm challenge-subgoal-btn checklist"
+          onClick={() => navigate(`/challenges/${challengeId}/checklist`)}
+          id={`checklist-${challengeId}`}
+        >
+          📋 View Checklist
+        </button>
+      )
+    }
+    if (type === 'DISTANCE') {
+      return (
+        <button
+          className="btn btn-outline btn-sm challenge-subgoal-btn distance"
+          onClick={() => navigate(`/challenges/${challengeId}/tracker`)}
+          id={`tracker-${challengeId}`}
+        >
+          🚴 Start Tracking
+        </button>
+      )
+    }
+    return null
   }
 
   return (
@@ -120,15 +220,21 @@ export default function ChallengesPage() {
                       <span style={{ color: 'var(--neutral-500)', fontSize: '0.82rem' }}>Target</span>
                       <span className="challenge-target-val">{c.target} {c.localizedMetric}</span>
                     </div>
+
+                    {isJoined && renderProgressIndicator(c.id)}
+
                     {isJoined ? (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--green-100)', borderRadius: 'var(--radius-full)', padding: '8px 14px', fontSize: '0.82rem', fontWeight: 600, color: 'var(--green-700)' }}>
-                          <img src="/icons/icon-check.png" alt="Joined" className="icon icon-sm" />
-                          Joined!
+                      <div className="challenge-joined-actions">
+                        <div className="challenge-joined-status">
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--green-100)', borderRadius: 'var(--radius-full)', padding: '8px 14px', fontSize: '0.82rem', fontWeight: 600, color: 'var(--green-700)' }}>
+                            <img src="/icons/icon-check.png" alt="Joined" className="icon icon-sm" />
+                            Joined!
+                          </div>
+                          <button className="btn btn-outline btn-sm" onClick={() => handleLeave(c.id)} disabled={joining === c.id} style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}>
+                            {joining === c.id ? 'Leaving…' : 'Leave'}
+                          </button>
                         </div>
-                        <button className="btn btn-outline btn-sm" onClick={() => handleLeave(c.id)} disabled={joining === c.id} style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}>
-                          {joining === c.id ? 'Leaving…' : 'Leave'}
-                        </button>
+                        {renderSubGoalButton(c.id)}
                       </div>
                     ) : (
                       <button className="btn btn-primary btn-sm" onClick={() => handleJoin(c.id)}

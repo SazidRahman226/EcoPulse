@@ -7,6 +7,8 @@ import DashboardPage from './pages/DashboardPage'
 import LogsPage from './pages/LogsPage'
 import ChallengesPage from './pages/ChallengesPage'
 import SuggestionsPage from './pages/SuggestionsPage'
+import MeatlessChecklistPage from './pages/MeatlessChecklistPage'
+import BikeTrackerPage from './pages/BikeTrackerPage'
 
 function PrivateRoute({ children }) {
   const { isAuthenticated } = useAuth()
@@ -27,6 +29,8 @@ function AppRoutes() {
       <Route path="/dashboard" element={<PrivateRoute><DashboardPage /></PrivateRoute>} />
       <Route path="/logs" element={<PrivateRoute><LogsPage /></PrivateRoute>} />
       <Route path="/challenges" element={<PrivateRoute><ChallengesPage /></PrivateRoute>} />
+      <Route path="/challenges/:id/checklist" element={<PrivateRoute><MeatlessChecklistPage /></PrivateRoute>} />
+      <Route path="/challenges/:id/tracker" element={<PrivateRoute><BikeTrackerPage /></PrivateRoute>} />
       <Route path="/suggestions" element={<PrivateRoute><SuggestionsPage /></PrivateRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

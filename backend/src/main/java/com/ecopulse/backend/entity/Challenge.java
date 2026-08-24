@@ -26,4 +26,8 @@ public class Challenge {
 
     @Column(nullable = false)
     private Double target;
+
+    @Column(name = "challenge_type", nullable = false, columnDefinition = "varchar(255) default 'GENERIC'")
+    @Builder.Default
+    private String challengeType = "GENERIC";
 }

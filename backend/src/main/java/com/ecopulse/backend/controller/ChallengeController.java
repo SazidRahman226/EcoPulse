@@ -1,6 +1,8 @@
 package com.ecopulse.backend.controller;
 
+import com.ecopulse.backend.dto.ChallengeProgressResponse;
 import com.ecopulse.backend.dto.ChallengeResponse;
+import com.ecopulse.backend.dto.DistanceUpdateRequest;
 import com.ecopulse.backend.dto.UserChallengeResponse;
 import com.ecopulse.backend.entity.User;
 import com.ecopulse.backend.service.ChallengeService;
@@ -44,5 +46,34 @@ public class ChallengeController {
     ) {
         challengeService.leaveChallenge(user.getId(), id);
         return ResponseEntity.noContent().build();
+    }
+
+    // ---- Sub-goal progress endpoints ----
+
+    @GetMapping("/{id}/progress")
+    public ResponseEntity<List<ChallengeProgressResponse>> getProgress(
+            @AuthenticationPrincipal User user,
+            @PathVariable Long id
+    ) {
+        return ResponseEntity.ok(challengeService.getProgress(user.getId(), id));
+    }
+
+    @PostMapping("/{id}/checklist/{dayNumber}")
+    public ResponseEntity<ChallengeProgressResponse> toggleDayChecklist(
+            @AuthenticationPrincipal User user,
+            @PathVariable Long id,
+            @PathVariable Integer dayNumber
+    ) {
+        return ResponseEntity.ok(challengeService.toggleDayChecklist(user.getId(), id, dayNumber));
+    }
+
+    @PostMapping("/{id}/distance")
+    public ResponseEntity<ChallengeProgressResponse> updateDistance(
+            @AuthenticationPrincipal User user,
+            @PathVariable Long id,
+            @RequestBody DistanceUpdateRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(challengeService.updateDistance(user.getId(), id, request.getDistanceKm()));
     }
 }

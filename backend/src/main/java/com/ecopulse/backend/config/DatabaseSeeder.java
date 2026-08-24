@@ -22,6 +22,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                             .title("Meatless Week")
                             .localizedMetric("Days")
                             .target(7.0)
+                            .challengeType("CHECKLIST")
                             .build(),
                     Challenge.builder()
                             .title("Zero Waste Living")
@@ -47,6 +48,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                             .title("Bike to Work")
                             .localizedMetric("km")
                             .target(100.0)
+                            .challengeType("DISTANCE")
                             .build()
             );
 
